@@ -35,6 +35,7 @@ from typing import Any
 import httpx
 
 from tp_mcp.client import TPClient
+from tp_mcp.readonly import ReadOnlyTransport
 
 logger = logging.getLogger("tp-mcp")
 
@@ -351,7 +352,7 @@ async def tp_create_strength_workout(
             return err
         payload = _build_payload(athlete_id, date.strip(), title.strip(), blocks, instructions)
         try:
-            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT) as h:
+            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT, transport=ReadOnlyTransport()) as h:
                 r = await h.post(
                     f"{STRENGTH_API_BASE}/rx/activity/v1/workouts/save",
                     headers=_headers(access),
@@ -402,7 +403,7 @@ async def tp_get_strength_summary(workout_id: str) -> dict[str, Any]:
         if err:
             return err
         try:
-            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT) as h:
+            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT, transport=ReadOnlyTransport()) as h:
                 r = await h.get(
                     f"{STRENGTH_API_BASE}/rx/activity/v1/workouts/{wid}/summary",
                     headers=_headers(access),
@@ -526,7 +527,7 @@ async def tp_get_strength_workouts(start_date: str, end_date: str) -> dict[str, 
         if err:
             return err
         try:
-            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT) as h:
+            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT, transport=ReadOnlyTransport()) as h:
                 r = await h.get(
                     f"{STRENGTH_API_BASE}/rx/activity/v1/workouts/calendar/{athlete_id}/{start}/{end}",
                     headers=_headers(access),
@@ -588,7 +589,7 @@ async def tp_get_strength_workout(workout_id: str) -> dict[str, Any]:
         if err:
             return err
         try:
-            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT) as h:
+            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT, transport=ReadOnlyTransport()) as h:
                 r = await h.get(
                     f"{STRENGTH_API_BASE}/rx/activity/v1/workouts/{wid}",
                     headers=_headers(access),
@@ -624,7 +625,7 @@ async def tp_delete_strength_workout(workout_id: str) -> dict[str, Any]:
         if err:
             return err
         try:
-            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT) as h:
+            async with httpx.AsyncClient(timeout=STRENGTH_TIMEOUT, transport=ReadOnlyTransport()) as h:
                 r = await h.delete(
                     f"{STRENGTH_API_BASE}/rx/activity/v1/workouts/{wid}",
                     headers=_headers(access),

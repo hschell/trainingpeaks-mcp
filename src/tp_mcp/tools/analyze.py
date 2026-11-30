@@ -39,6 +39,7 @@ import httpx
 from pydantic import ValidationError
 
 from tp_mcp.client import TPClient, parse_workout_analysis
+from tp_mcp.readonly import ReadOnlyTransport
 from tp_mcp.tools._validation import WorkoutIdInput, format_validation_error
 
 logger = logging.getLogger("tp-mcp")
@@ -205,7 +206,7 @@ async def tp_analyze_workout(workout_id: str) -> dict[str, Any]:
             "Referer": "https://app.trainingpeaks.com/",
         }
 
-        async with httpx.AsyncClient(timeout=ANALYSIS_TIMEOUT) as http_client:
+        async with httpx.AsyncClient(timeout=ANALYSIS_TIMEOUT, transport=ReadOnlyTransport()) as http_client:
             summary, err = await _post_analysis(http_client, _SUMMARY_PATH, headers, wid)
             if err:
                 return err

@@ -24,7 +24,7 @@ from mcp.types import (
     ToolAnnotations,
 )
 
-from tp_mcp import __version__, apps
+from tp_mcp import __version__, apps, readonly
 from tp_mcp.auth import get_credential, validate_auth
 from tp_mcp.client.context import athlete_override
 from tp_mcp.tools import (
@@ -1530,7 +1530,9 @@ for _tool in TOOLS:
 
 async def list_tools() -> list[Tool]:
     """List available tools (plain function - tests call it directly)."""
-    return TOOLS
+    if not readonly.ENFORCE:
+        return TOOLS
+    return [t for t in TOOLS if readonly.tool_allowed(t.name)]
 
 
 # ---------------------------------------------------------------------------
@@ -1987,6 +1989,14 @@ async def call_tool(name: str, arguments: dict[str, Any] | None = None) -> list[
     errors readable for the model instead of surfacing as internal errors.
     """
     logger.info("Tool call: %s", name)
+
+    if not readonly.tool_allowed(name):
+        blocked = {
+            "isError": True,
+            "error_code": "READ_ONLY",
+            "message": f"{name} is not available: this server is read-only.",
+        }
+        return [TextContent(type="text", text=json.dumps(blocked, indent=2))]
 
     # A client may legally omit arguments entirely for no-arg tools.
     args = dict(arguments or {})

@@ -10,6 +10,7 @@ from typing import Any
 import httpx
 
 from tp_mcp.auth import get_credential
+from tp_mcp.readonly import ReadOnlyTransport
 
 logger = logging.getLogger("tp-mcp")
 
@@ -170,7 +171,7 @@ class TPClient:
     async def _ensure_client(self) -> None:
         """Ensure the HTTP client is initialized."""
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=self.timeout)
+            self._client = httpx.AsyncClient(timeout=self.timeout, transport=ReadOnlyTransport())
 
     async def _throttle(self) -> None:
         """Enforce minimum interval between requests to avoid rate limiting."""

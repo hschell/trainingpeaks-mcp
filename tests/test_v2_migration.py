@@ -144,7 +144,10 @@ class TestStdioWire:
             send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
             tools = self._read_response(proc, 2)
             assert "result" in tools, f"tools/list failed: {tools}"
-            assert len(tools["result"]["tools"]) == len(TOOLS)
+            # This fork is read-only: a real server process lists only the allowlist.
+            from tp_mcp.readonly import ALLOWED_TOOLS
+
+            assert {t["name"] for t in tools["result"]["tools"]} == ALLOWED_TOOLS
         finally:
             proc.terminate()
             proc.wait(timeout=10)

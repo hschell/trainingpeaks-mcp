@@ -5,6 +5,8 @@ from enum import Enum
 
 import httpx
 
+from tp_mcp.readonly import ReadOnlyTransport
+
 TP_API_BASE = "https://tpapi.trainingpeaks.com"
 VALIDATION_ENDPOINT = "/users/v3/token"
 VALIDATION_TIMEOUT = 10.0
@@ -56,7 +58,7 @@ async def validate_auth(cookie: str) -> AuthResult:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=VALIDATION_TIMEOUT) as client:
+        async with httpx.AsyncClient(timeout=VALIDATION_TIMEOUT, transport=ReadOnlyTransport()) as client:
             response = await client.get(
                 f"{TP_API_BASE}{VALIDATION_ENDPOINT}", headers=headers
             )

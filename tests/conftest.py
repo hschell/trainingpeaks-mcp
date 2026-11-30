@@ -159,3 +159,11 @@ def mock_api_responses():
             },
         ],
     }
+
+
+@pytest.fixture(autouse=True)
+def _upstream_tests_run_unguarded(request, monkeypatch):
+    """Upstream tests exercise write tools against mocks; test_readonly.py re-enables the guard."""
+    from tp_mcp import readonly
+
+    monkeypatch.setattr(readonly, "ENFORCE", False)
